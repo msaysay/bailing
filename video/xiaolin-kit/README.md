@@ -16,7 +16,7 @@ npm run studio
 npm run render
 ```
 
-- `npm run studio`：打开 Remotion Studio，`Showcase` 合成里是全部组件的标准用法（76 秒）。
+- `npm run studio`：打开 Remotion Studio，`Showcase` 合成里是全部组件的标准用法（106 秒）。
 - `npm run render`：输出 `out/showcase.mp4`。
 - 本机没有可用 Chrome 时，用环境变量 `REMOTION_CHROME=/path/to/chrome` 指定。
 
@@ -61,6 +61,9 @@ export const MyScene = () => {
 | | `HeadlineTranslate` `Stamp` | 新闻标题 + 译行 + 荧光块；盖章 |
 | | `TextBehindHost` | 主持人身后的毛笔大字（需自备抠像层，作为 children 传入） |
 | | `QuizLowerThird` `WrongChip` `NameTag` `FloatCard` `ColorBars` | 问答条、错误答案、名牌、悬浮小卡、彩条梗 |
+| 图表标注 | `DrawnArrow` `WatermarkText` `BrushInset` | 手绘箭头、巨型水印字、笔刷蒙版照片 |
+| 插入 | `MemeInsert` `MangaBurst` `TvInsert` `NewsCollage` | 梗图插入、漫画放射线大字、仿电视包装、新闻剪报拼贴 + 逐行引文 |
+| 浅色讲解 | `LightBg` `GlassCard` `YieldCurve` `CurveLabel` `StepCards` `Mascot` `Confetti` | "极简版"科普子风格：蜡笔线团底、玻璃卡、收益率曲线（聚焦点/抬升/抖动）、步骤卡、卡通角色、撒花 |
 | 看板 | `Board3D` | 一张 3D 平面 + 摄影机关键帧（whip + 慢漂）。所有看板画在同一平面上 |
 | | `FlowCard` `Connector` | 流程卡（3 帧弹出）、箭头/虚线 |
 | | `Tile` `Chip` `NodeLabel` | 三态牌（灰骨架 → 上色 → 柠檬黄高亮）、先占位后填充的小牌、节点标签 |
@@ -88,8 +91,8 @@ const at = frameOf(cues, '通货膨胀');       // 关键词帧，默认提前 1
 
 都在 `core/theme.ts`。默认字体是开源替身（站酷庆科黄油体、马善政毛笔、思源黑体、Oswald、Orbitron），和原片字体不同；换成你有授权的字体只改 `font` 对象。
 
-## 没做的
+## 需要你自备的素材
 
-- 浅色卡通讲解子风格（3D 粘土角色）、梗图/电视包装、新闻剪报拼贴、暗色面积图的手绘箭头。
-- 抠像：`TextBehindHost` 需要你提供带透明通道的主持人层。
-- 演示片里的主持人和素材都是占位图形。
+- 抠像：`TextBehindHost`、`MangaBurst` 的人物需要带透明通道的图层，作为 children 传入。
+- 卡通角色：`Mascot` 内置的是简化小人，传 `src` 可换成你自己的角色图。
+- 演示片里的主持人、素材、新闻截图都是占位图形。

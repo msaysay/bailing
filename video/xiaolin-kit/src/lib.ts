@@ -15,3 +15,6 @@ export * from './cards/TitleCards';
 export * from './cards/Quotes';
 export * from './cards/Overlays';
 export * from './board/Board';
+export * from './charts/Annotations';
+export * from './cards/Inserts';
+export * from './explainer/Light';

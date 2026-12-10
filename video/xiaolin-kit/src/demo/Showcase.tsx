@@ -2,7 +2,7 @@
 import React from 'react';
 import {AbsoluteFill, Sequence} from 'remotion';
 import {
-  BarChart, BigNumber, Board3D, Broll, ChapterTag, ChartCard, Chip, ColorBars, Connector, CountryCard, CountryTitle, FlipTile, FloatCard,
+  BarChart, BigNumber, BrushInset, Confetti, CurveLabel, DrawnArrow, GlassCard, LightBg, MangaBurst, Mascot, MemeInsert, NewsCollage, StepCards, TvInsert, WatermarkText, YieldCurve, Board3D, Broll, ChapterTag, ChartCard, Chip, ColorBars, Connector, CountryCard, CountryTitle, FlipTile, FloatCard,
   FlowCard, HeadlineTranslate, Host, Interstitial, KeywordCard, LineChart, NameTag, NodeLabel, PipCircle, PipRect, QuizLowerThird, QuoteCard,
   QuoteLines, RatioCard, SeriesTitle, SmokeRing, Stamp, StatCard, Subtitle, TextBehindHost, Tile, WrongChip, color, useFontsReady,
 } from '../lib';
@@ -24,14 +24,22 @@ const scenes: [string, number, string[]][] = [
   ['flow', 200, ['伊朗打仗', '霍尔木兹海峡被封', '导致原油价格上涨', '物价上涨', '各国央行就得加息']],
   ['behind', 45, ['这不合理呀']],
   ['inter', 60, ['此乃奇怪点一']],
+  ['light1', 200, ['其实利率不是一个数字', '而是一条曲线', '1个月的利率', '30年的利率', '都是不一样的']],
+  ['light2', 120, ['市场卖国债', '长期利率就上涨', '政府借债成本就越高']],
+  ['light3', 110, ['各国的长期国债', '被市场大量抛售']],
   ['country', 75, ['咱先来说法国']],
   ['stat', 130, ['政府开支占GDP的百分之多少', '57%啊', '债务接近120%']],
+  ['collage', 120, ['退休年龄往后推两年', '再削减100亿欧元']],
   ['cards', 170, ['就是议会的割裂', '日本是开流节源', '美国呢']],
   ['quiz', 120, ['美国最大的外国债主是谁', '不是中国', '也不是日本']],
   ['compare', 150, ['央行没那么在乎收益率', '但对冲基金就不一样了']],
   ['ratio', 130, ['一年收入5.4万亿', '就要花至少1.14万亿', '超过20%的收入']],
+  ['manga', 50, ['']],
+  ['area', 170, ['这个是黄金的占比', '这个是美债的占比', '持续美元化的过程', '现在反过来了']],
   ['bar', 90, ['日本央行', '减少购买量']],
   ['headline', 120, ['英国计划削减福利', '这也不让']],
+  ['tv', 80, ['当时英国有个小报', '还搞了个直播']],
+  ['meme', 50, ['']],
   ['quote', 130, ['', '']],
   ['literary', 130, ['你是怎么破产的', '分两步', '然后突然一下']],
   ['timeline', 170, ['需求萎靡', '供给还好', '央行拼命刺激', '降息', '量化宽松']],
@@ -48,7 +56,7 @@ const Scene: React.FC<{id: string; children: React.ReactNode}> = ({id, children}
   return (
     <Sequence from={from} durationInFrames={sc[1]} name={id}>
       {children}
-      {id !== 'quote' && <Subtitle cues={cues.filter((c) => c.text)} />}
+      {!['quote', 'meme', 'manga'].includes(id) && <Subtitle cues={cues.filter((c) => c.text)} />}
     </Sequence>
   );
 };
@@ -100,6 +108,36 @@ export const Showcase: React.FC = () => {
         <Interstitial title="奇怪点一" chip="前两年通胀更猛啊" />
       </Scene>
 
+      <Scene id="light1">
+        <LightBg>
+          <GlassCard title="利率曲线" en="Yield Curve" tilt={-2}>
+            <YieldCurve points={[{label: '1天', value: 3.55}, {label: '1个月', value: 3.62}, {label: '1年', value: 3.8}, {label: '2年', value: 3.95}, {label: '5年', value: 4.2}, {label: '10年', value: 4.5}, {label: '30年', value: 4.8}]} build={30} focus={[{i: 1, at: 84, to: 118}, {i: 6, at: 122, to: 158}]} jitter={[162, 200]} />
+            <CurveLabel x={250} y={300} title="央行" en="Central Bank" at={70} />
+          </GlassCard>
+          <Mascot x={60} y={640} mood="point" at={6} hair="#5b3a2a" body="#f0e6d2" />
+          <Mascot x={1560} y={660} mood="idle" at={10} body="#8a5cc7" hair="#6a3fa0" flip />
+        </LightBg>
+        <PipCircle />
+      </Scene>
+
+      <Scene id="light2">
+        <LightBg>
+          <StepCards steps={[{title: '市场卖国债', en: 'Bond Sell-off', at: 4}, {title: '长期利率上涨', en: 'Long-term Rates Rise', at: 44}, {title: '政府借债成本上升', en: 'Borrowing Costs Rise', at: 84, accent: '#e08a3a'}]} />
+        </LightBg>
+        <PipCircle />
+      </Scene>
+
+      <Scene id="light3">
+        <LightBg>
+          <GlassCard title="利率曲线" en="Yield Curve">
+            <YieldCurve points={[{label: '1天', value: 3.55}, {label: '1个月', value: 3.62}, {label: '1年', value: 3.8}, {label: '2年', value: 3.95}, {label: '5年', value: 4.2}, {label: '10年', value: 4.5}, {label: '30年', value: 4.8}]} raised={[3.55, 3.62, 3.94, 4.28, 4.78, 5.1, 5.42]} riseAt={24} />
+            <CurveLabel x={330} y={170} title="抛售国债" en="Bond Sell-off" colorHex="#8a7cf0" at={12} />
+          </GlassCard>
+          <Sequence from={60}><Mascot x={520} y={560} mood="cheer" hair="#5b3a2a" body="#f0e6d2" /><Mascot x={800} y={580} mood="cheer" body="#8a5cc7" hair="#6a3fa0" /><Mascot x={1080} y={580} mood="cheer" body="#e08a3a" hair="#b5622a" /></Sequence>
+          <Confetti at={60} />
+        </LightBg>
+      </Scene>
+
       <Scene id="country">
         <CountryTitle title="法国" en="France" flag={<div style={{width: 300, height: 200, display: 'flex', boxShadow: '0 10px 30px rgba(0,0,0,.3)'}}><div style={{flex: 1, background: '#2b4c9b'}} /><div style={{flex: 1, background: '#f2f2f2'}} /><div style={{flex: 1, background: '#c8363e'}} /></div>} />
       </Scene>
@@ -108,6 +146,14 @@ export const Showcase: React.FC = () => {
         <Broll blur={40} tint="#3b2a55" dim={0.35} />
         <StatCard header="法国" top="政府债务总额" topEn="Government Debt" bottom="GDP" bottomEn="国内生产总值" value={120} rollFrom={90} rollAt={52} rollDur={48} />
         <PipRect />
+        <ChapterTag title="法国" en="France" skin="purple" sfx={false} />
+      </Scene>
+
+      <Scene id="collage">
+        <NewsCollage
+          clippings={[{headline: 'Government to raise pension age as deficit widens', x: 60, y: 40, rotate: -6, photo: true}, {headline: 'Unions plan more protests over reform', x: 700, y: -40, rotate: 4}, {headline: 'PM wants to cut 2 public holidays to save money', x: 1180, y: 380, rotate: -3, photo: true}, {headline: 'Budget gap: what happens next', x: 260, y: 600, rotate: 5}]}
+          lines={[{text: '领取养老金的年龄从62岁提高至64岁', bold: ['提高至64岁'], at: 16}, {text: '再削减100亿欧元', bold: ['100亿欧元'], at: 66}]}
+        />
         <ChapterTag title="法国" en="France" skin="purple" sfx={false} />
       </Scene>
 
@@ -152,6 +198,22 @@ export const Showcase: React.FC = () => {
         <ChapterTag title="美国" en="United States" skin="navy" sfx={false} />
       </Scene>
 
+      <Scene id="manga"><MangaBurst left="开源" right="节流" /></Scene>
+
+      <Scene id="area">
+        <Broll dim={0.8} tint="#1b2238" />
+        <ChartCard title="各国央行储备：黄金 vs 美债" en="Central Bank Reserves: Gold vs Treasuries" variant="dark" enter="cut" sfx={false}>
+          <LineChart dark series={[{name: '黄金', data: walk(120, 5, 6.2, -0.035, 0.25), color: '#c9b03a', area: true, at: 6, reveal: 'draw'}, {name: '美债', data: walk(120, 9, 1.2, 0.018, 0.22), color: '#3b6fd8', area: true, at: 44, reveal: 'draw'}]} yMin={0} yMax={7} yTicks={7} yFormat={(v) => `${(v * 10).toFixed(0)}%`} />
+          <DrawnArrow from={[820, 420]} to={[1100, 560]} at={86} />
+          <DrawnArrow from={[820, 760]} to={[1100, 690]} at={98} colorHex="#8fb2ff" />
+          <WatermarkText text="美元化" x={640} y={640} at={104} out={140} />
+          <WatermarkText text="去美元化" x={1560} y={250} vertical at={144} size={110} />
+          <BrushInset x={90} y={120} w={360} h={230} seed={4} at={10}><Broll tint="#4a5a7a" /></BrushInset>
+        </ChartCard>
+        <PipCircle />
+        <ChapterTag title="买家变了" en="Buyers Changed" skin="navy" sfx={false} />
+      </Scene>
+
       <Scene id="bar">
         <Broll dim={0.75} tint="#3a1010" />
         <ChartCard title="日本央行每月购债量" en="BOJ Monthly Bond Purchases" variant="dark" enter="cut" sfx={false}>
@@ -164,6 +226,14 @@ export const Showcase: React.FC = () => {
         <Sequence from={74}><Stamp text="CANCELED" x={560} y={470} /></Sequence>
         <PipCircle />
       </Scene>
+
+      <Scene id="tv">
+        <TvInsert logo="STAR" banner="直播：能不能比这颗生菜撑得久" inset={<Broll tint="#7a9a5a" />}><Broll tint="#2a3a55" /></TvInsert>
+        <PipCircle />
+        <ChapterTag title="英国" en="United Kingdom" skin="navy" sfx={false} />
+      </Scene>
+
+      <Scene id="meme"><MemeInsert left="刺" right="激"><Broll tint="#7a2a2a" /></MemeInsert></Scene>
 
       <Scene id="quote">
         <Broll tint="#1c2c4a" />
