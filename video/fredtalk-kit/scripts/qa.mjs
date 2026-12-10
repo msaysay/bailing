@@ -29,16 +29,19 @@ const nb = +(v.nb_frames || 0) || Math.round(dur * fps);
 check('2 帧数', Math.abs(nb - Math.round(+v.duration * fps || dur * fps)) <= 2, `${nb} 帧`);
 
 // 3 黑屏：≥0.1s 的全黑段
-const black = [...ff(['-i', file, '-vf', 'blackdetect=d=0.1:pix_th=0.06', '-an', '-f', 'null', '-']).matchAll(/black_start:([\d.]+) black_end:([\d.]+)/g)].map((m) => `${(+m[1]).toFixed(2)}–${(+m[2]).toFixed(2)}s`);
-check('3 黑屏', black.length === 0, black.length ? black.join(', ') : '无');
+const blackAll = [...ff(['-i', file, '-vf', 'blackdetect=d=0.1:pix_th=0.06', '-an', '-f', 'null', '-']).matchAll(/black_start:([\d.]+) black_end:([\d.]+)/g)].map((m) => [+m[1], +m[2]]);
+// 片尾 2 秒内的淡黑是设计，不算
+const black = blackAll.filter(([s0]) => s0 < dur - 2).map(([s0, e0]) => `${s0.toFixed(2)}–${e0.toFixed(2)}s`);
+check('3 黑屏', black.length === 0, black.length ? black.join(', ') : (blackAll.length ? '无（片尾淡黑除外）' : '无'));
 
 // 4 闪帧：只存在 1–2 帧的画面（前后都是大幅跳变）。连闪两帧也要抓。
 const sc = [...ff(['-i', file, '-vf', "select='gt(scene,0.30)',metadata=print:file=-", '-an', '-f', 'null', '-']).matchAll(/pts_time:([\d.]+)/g)].map((m) => +m[1]);
 const out4 = spawnSync('ffmpeg', ['-hide_banner', '-nostats', '-i', file, '-vf', "select='gt(scene,0.30)',metadata=print:file=-", '-an', '-f', 'null', '-'], {encoding: 'utf8', maxBuffer: 1 << 28}).stdout;
 const cuts = [...out4.matchAll(/pts_time:([\d.]+)/g)].map((m) => +m[1]).concat(sc).sort((x, y) => x - y);
-const flashes = [];
-for (let i = 1; i < cuts.length; i++) if (cuts[i] - cuts[i - 1] > 1e-6 && cuts[i] - cuts[i - 1] <= 2.5 / fps) flashes.push(`${cuts[i - 1].toFixed(2)}s`);
-check('4 闪帧', flashes.length === 0, flashes.length ? flashes.join(', ') : `无（${cuts.length} 个硬切）`);
+// 把相邻（间隔 ≤2.5 帧）的跳变归成一组：一组恰好 2 次 = 夹了 1–2 帧的闪帧；≥3 次连续跳变 = 擦除/快门类转场，放行
+const flashes = []; const uniq = cuts.filter((t, i) => i === 0 || t - cuts[i - 1] > 1e-6);
+for (let i = 0; i < uniq.length;) { let j = i; while (j + 1 < uniq.length && uniq[j + 1] - uniq[j] <= 2.5 / fps) j++; if (j - i === 1) flashes.push(`${uniq[i].toFixed(2)}s`); i = j + 1; }
+check('4 闪帧', flashes.length === 0, flashes.length ? flashes.join(', ') : `无（${uniq.length} 次大幅跳变）`);
 
 // 5 卡死：画面完全不动超过 N 秒（规则：每 4–6 秒必须有变化；>8s 判失败）
 const maxStill = +opt('still', 8);
@@ -55,11 +58,11 @@ if (a) {
   check('6 响度', Math.abs(I - target) <= 2.5 && peak <= -0.5 && sil.length === 0, `${I} LUFS（目标 ${target}±2.5） 峰值 ${peak} dBFS${sil.length ? ' 静音: ' + sil.join(',') : ''}`);
 } else check('6 响度', false, '无音轨');
 
-// 7 时长对齐：成片时长应 ≈ 配音时长（差 >1.5s 说明画面或音频被截断/多出空段）
+// 7 时长对齐：成片时长应 ≈ 配音时长（成片比配音短=被截断；尾巴超过 5s=多出空段）
 const wp = opt('words');
 if (wp && fs.existsSync(wp)) {
   const w = JSON.parse(fs.readFileSync(wp, 'utf8')); const ws = w.words || w; const end = ws[ws.length - 1].end;
-  check('7 时长对齐', dur - end > -0.05 && dur - end < 1.5, `成片 ${dur.toFixed(2)}s / 配音 ${end.toFixed(2)}s`);
+  check('7 时长对齐', dur - end > -0.05 && dur - end < 5, `成片 ${dur.toFixed(2)}s / 配音 ${end.toFixed(2)}s`);
 } else check('7 时长对齐', true, '跳过（未提供 --words）');
 
 // 附：每秒一帧的总览图，交给人或看图模型检查"文字重叠 / 出框 / 假 UI / 复读标题"

@@ -1,4 +1,4 @@
-// 音效母题。规范第 6.3 节：重要入场 = 高频层 + 低频层，并提前 0.1–0.2s 起音；同类组件固定同一音色。
+// 音效层。
 import React, {createContext, useContext} from 'react';
 import {Audio, Sequence, staticFile} from 'remotion';
 
@@ -21,24 +21,14 @@ export const Sfx: React.FC<{name: SfxName; at?: number; volume?: number; lead?: 
 };
 
 type Layer = {name: SfxName; volume: number; lead?: number};
-/** 组件类型 → 固定音色。 */
+/** 音效母题。拆解结论：音效很稀（≈每 10–15 秒一次），只给章节切换和重点落点；普通入场一律无声。 */
 export const motifs = {
-  chartIn: [{name: 'whoosh', volume: 0.45, lead: 5}, {name: 'impact', volume: 0.4, lead: 2}],
-  tagIn: [{name: 'whooshHigh', volume: 0.4}, {name: 'impact', volume: 0.22}],
-  keyword: [{name: 'chime', volume: 0.45}],
-  cardPop: [{name: 'pop', volume: 0.35}],
-  tick: [{name: 'tick', volume: 0.25}],
-  interstitial: [{name: 'riser', volume: 0.35, lead: 24}, {name: 'chime', volume: 0.55}],
-  countryTitle: [{name: 'bellHigh', volume: 0.5}, {name: 'impact', volume: 0.45}],
-  numberLand: [{name: 'riser', volume: 0.3, lead: 12}, {name: 'subBoom', volume: 0.4}],
-  quote: [{name: 'chime', volume: 0.35}],
-  boardIn: [{name: 'subBoom', volume: 0.5, lead: 4}],
-  stamp: [{name: 'stamp', volume: 0.6}, {name: 'subBoom', volume: 0.3}],
-  node: [{name: 'chime', volume: 0.35}, {name: 'subBoom', volume: 0.3}],
-  headline: [{name: 'whooshHigh', volume: 0.4}, {name: 'impact', volume: 0.2}],
-  finale: [{name: 'riser', volume: 0.35, lead: 20}, {name: 'sparkle', volume: 0.45}, {name: 'impact', volume: 0.35}],
-  whip: [{name: 'whoosh', volume: 0.3, lead: 3}],
-  colorBars: [{name: 'beep', volume: 0.35}],
+  chapter: [{name: 'whoosh', volume: 0.3, lead: 4}, {name: 'subBoom', volume: 0.35}],
+  keyword: [{name: 'chime', volume: 0.3}],
+  number: [{name: 'tick', volume: 0.2}],
+  stamp: [{name: 'stamp', volume: 0.5}, {name: 'subBoom', volume: 0.25}],
+  check: [{name: 'pop', volume: 0.25}],
+  end: [{name: 'riser', volume: 0.25, lead: 20}, {name: 'impact', volume: 0.3}],
 } satisfies Record<string, Layer[]>;
 export type MotifName = keyof typeof motifs;
 

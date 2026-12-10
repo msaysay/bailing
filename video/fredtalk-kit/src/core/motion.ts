@@ -1,69 +1,72 @@
-// 动效原语。时长一律用帧（30fps），与规范第 4 节一一对应。
-import {Easing, interpolate} from 'remotion';
+// 运动原语。全部以帧为单位（30fps）。规则：到位即停，不回弹、不循环呼吸；一次入场 3–8 帧。
+import {Easing, interpolate, random} from 'remotion';
 import type {CSSProperties} from 'react';
 
 export const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 export const easeOut = Easing.out(Easing.cubic);
-export const expoOut = Easing.out(Easing.exp);
+export const strongOut = Easing.out(Easing.poly(4)); // 第 1 帧走完约 70%
+export const easeIn = Easing.in(Easing.cubic);
 export const easeInOut = Easing.inOut(Easing.cubic);
 
-/** 0→1 进度。f 为当前帧，at 为起始帧，dur 为时长。 */
 export const prog = (f: number, at: number, dur: number, easing: (n: number) => number = easeOut) =>
   interpolate(f, [at, at + Math.max(1, dur)], [0, 1], {...clamp, easing});
 
-/** 通用入场：opacity + blur 20px→0 + scale .92→1，默认 8 帧，无回弹。 */
-export const blurIn = (f: number, at = 0, dur = 8, opts: {blur?: number; from?: number} = {}): CSSProperties => {
+/** fadeRise：最常用入场。opacity 0→1 + 上浮 20px，5 帧。 */
+export const fadeRise = (f: number, at = 0, dur = 5, dy = 20): CSSProperties => {
   const p = prog(f, at, dur);
-  const b = (1 - p) * (opts.blur ?? 20);
-  const s = (opts.from ?? 0.92) + (1 - (opts.from ?? 0.92)) * p;
-  return {opacity: p, filter: b > 0.05 ? `blur(${b.toFixed(2)}px)` : undefined, transform: `scale(${s})`};
+  return {opacity: p, transform: `translateY(${(1 - p) * dy}px)`};
 };
-
-/** 快速弹出：默认 3 帧，scale .6→1，无回弹。 */
-export const pop = (f: number, at = 0, dur = 3, from = 0.6): CSSProperties => {
+/** 简单淡入/淡出进度 */
+export const fade = (f: number, at = 0, dur = 6) => prog(f, at, dur, Easing.linear);
+/** popBadge：对勾/叉 3 帧从小圆点长大，无回弹。 */
+export const popBadge = (f: number, at = 0, dur = 3): CSSProperties => {
   const p = prog(f, at, dur);
-  return {opacity: Math.min(1, p * 1.5), transform: `scale(${from + (1 - from) * p})`};
+  return {opacity: f >= at ? 1 : 0, transform: `scale(${0.2 + 0.8 * p})`};
 };
-
-/** 带小幅回弹的弹出，只给"否定"类元素（红叉）用。 */
-export const popOvershoot = (f: number, at = 0, dur = 8): CSSProperties => {
-  const p = prog(f, at, dur, Easing.out(Easing.back(2.2)));
-  return {opacity: prog(f, at, 3), transform: `scale(${p})`};
+/** charDrop：逐字从上方落下。返回第 i 个字的样式。每字 4 帧、间隔 2 帧。 */
+export const charDrop = (f: number, at: number, i: number, stagger = 2, dur = 4, dy = 100): CSSProperties => {
+  const p = prog(f, at + i * stagger, dur, strongOut);
+  return {display: 'inline-block', opacity: Math.min(1, p * 2), transform: `translateY(${-(1 - p) * dy}px)`};
 };
-
-/** 亮/暗两层交叉淡化的进度，默认 6 帧。 */
-export const lightUp = (f: number, at: number, dur = 6) => prog(f, at, dur, Easing.linear);
-
-/** 从左滑入：7 帧 expo-out。 */
-export const slideInLeft = (f: number, at = 0, dist = 280, dur = 7): CSSProperties => ({
-  transform: `translateX(${-dist * (1 - prog(f, at, dur, expoOut))}px)`,
-});
-
-/** 落位后的匀速慢推（scale），ratePerSec 约 0.01–0.02。 */
-export const driftScale = (f: number, fps = 30, ratePerSec = 0.012) => 1 + (f / fps) * ratePerSec;
-
-/** 数字滚动：后段加权的 ease-in-out。 */
-export const countUp = (f: number, at: number, dur: number, from: number, to: number) =>
-  from + (to - from) * prog(f, at, dur, Easing.bezier(0.6, 0, 0.25, 1));
-
-/** 逐字打出：返回当前应显示的字符数。 */
-export const typeOn = (f: number, at: number, text: string, framesPerChar = 3) =>
-  Math.max(0, Math.min(text.length, Math.floor((f - at) / framesPerChar) + (f >= at ? 1 : 0)));
-
-/** 摄影机关键帧插值（看板用）。相邻关键帧之间在最后 dur 帧内 whip 过去，其余时间停在上一个位置慢漂。 */
-export type CamKey = {at: number; x: number; y: number; scale?: number; dur?: number};
-export const camAt = (f: number, keys: CamKey[]) => {
-  let x = keys[0].x, y = keys[0].y, s = keys[0].scale ?? 1, blur = 0;
-  for (let i = 1; i < keys.length; i++) {
-    const k = keys[i];
-    const d = k.dur ?? 10;
-    const p = prog(f, k.at, d, easeInOut);
-    const nx = x + (k.x - x) * p, ny = y + (k.y - y) * p, ns = s + ((k.scale ?? s) - s) * p;
-    if (p > 0 && p < 1) {
-      const v = Math.hypot(k.x - x, k.y - y) / d; // px/帧
-      blur = Math.min(14, v / 12) * Math.sin(Math.PI * p);
-    }
-    x = nx; y = ny; s = ns;
-  }
-  return {x, y, scale: s, blur};
+/** typeOn：返回应显示的字符数。 */
+export const typeOn = (f: number, at: number, len: number, charsPerFrame = 1) =>
+  Math.max(0, Math.min(len, Math.floor((f - at) * charsPerFrame) + (f >= at ? 1 : 0)));
+/** countUp：ease-out，前 1/3 时间走完 2/3。默认 28 帧。 */
+export const countUp = (f: number, at: number, to: number, dur = 28, from = 0) => from + (to - from) * prog(f, at, dur, Easing.out(Easing.quad));
+/** strikeDraw：删除线宽度进度，7 帧。 */
+export const strike = (f: number, at: number, dur = 7) => prog(f, at, dur);
+/** dimBlurBack：上一层内容退后虚化。 */
+export const dimBlurBack = (f: number, at: number, dur = 7, blur = 20, to = 0.35): CSSProperties => {
+  const p = prog(f, at, dur);
+  return {filter: p > 0.01 ? `blur(${(p * blur).toFixed(1)}px)` : undefined, opacity: 1 - (1 - to) * p};
+};
+/** pushLeft：旧内容出（9 帧 ease-in，-600px），新内容入（8 帧 ease-out，从 +400px）。 */
+export const pushOut = (f: number, at: number): CSSProperties => {
+  const p = prog(f, at, 9, easeIn);
+  return {opacity: 1 - p, transform: `translateX(${-600 * p}px)`};
+};
+export const pushIn = (f: number, at: number): CSSProperties => {
+  const p = prog(f, at + 6, 8);
+  return {opacity: p, transform: `translateX(${400 * (1 - p)}px)`};
+};
+/** blurDissolve：财经皮肤的唯一入场——模糊叠化，不弹不滑。10 帧。 */
+export const blurDissolve = (f: number, at = 0, dur = 10, blur = 16): CSSProperties => {
+  const p = prog(f, at, dur, easeInOut);
+  return {opacity: p, filter: p < 0.99 ? `blur(${((1 - p) * blur).toFixed(1)}px)` : undefined};
+};
+/** scrambleResolve：章节卡的乱码解析。返回当前帧应显示的字符串和已解析字数。 */
+const POOL = '流辑动水剪布自量变质堆起规则组件素材配音字幕选题封面发布检查镜头画面节奏审美工作手册全程';
+export const scramble = (f: number, at: number, text: string, perChar = 3) => {
+  const done = Math.max(0, Math.min(text.length, Math.floor((f - at) / perChar)));
+  const tick = Math.floor(f / 2);
+  const out = [...text].map((ch, i) => (i < done || ch === ' ' ? ch : POOL[Math.floor(random(`s${i}-${tick}`) * POOL.length)]));
+  return {text: out.join(''), done};
+};
+/** shutterWipe：百叶窗合拢进度（0→1，7 帧）。 */
+export const shutter = (f: number, at: number, dur = 7) => prog(f, at, dur, easeInOut);
+/** zoomInto：整版推近到某一点。返回 transform。 */
+export const zoomInto = (f: number, at: number, cx: number, cy: number, scale = 2.5, dur = 12, W = 1920, H = 1080): CSSProperties => {
+  const p = prog(f, at, dur, easeInOut);
+  const s = 1 + (scale - 1) * p;
+  return {transformOrigin: '0 0', transform: `translate(${(W / 2 - cx * s) * p + 0}px, ${(H / 2 - cy * s) * p}px) scale(${s})`.replace('translate(', `translate(`)};
 };
