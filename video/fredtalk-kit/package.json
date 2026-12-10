@@ -1,0 +1,31 @@
+{
+  "name": "fredtalk-kit",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Remotion 组件库 + 全自动剪辑工作流：声画逐词对齐的知识类/财经类视频（依据 docs/fredtalk-style 规范）",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render": "remotion render src/index.ts Showcase out/showcase.mp4",
+    "render:v": "remotion render src/index.ts ShowcaseVertical out/showcase-vertical.mp4",
+    "still": "remotion still src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "qa": "node scripts/qa.mjs"
+  },
+  "dependencies": {
+    "@chinese-fonts/ysbth": "^3.0.0",
+    "@fontsource/anton": "^5.3.1",
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "@fontsource/noto-sans-sc": "^5.3.2",
+    "@fontsource/smiley-sans": "^5.2.2",
+    "@remotion/cli": "^4.0.549",
+    "@remotion/paths": "^4.0.549",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.549"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^7.0.2"
+  }
+}
