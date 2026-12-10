@@ -28,8 +28,8 @@ check('1 规格', !!a && Math.abs(fps - wantFps) < 0.01 && [1080, 1920, 2160, 38
 const nb = +(v.nb_frames || 0) || Math.round(dur * fps);
 check('2 帧数', Math.abs(nb - Math.round(+v.duration * fps || dur * fps)) <= 2, `${nb} 帧`);
 
-// 3 黑屏：≥0.1s 的全黑段
-const blackAll = [...ff(['-i', file, '-vf', 'blackdetect=d=0.1:pix_th=0.06', '-an', '-f', 'null', '-']).matchAll(/black_start:([\d.]+) black_end:([\d.]+)/g)].map((m) => [+m[1], +m[2]]);
+// 3 黑屏：≥0.1s、99.5% 像素为黑的段（深色皮肤的稀疏文字帧不算；只剩字幕的空台靠每秒截图看）
+const blackAll = [...ff(['-i', file, '-vf', 'blackdetect=d=0.1:pix_th=0.06:pic_th=0.995', '-an', '-f', 'null', '-']).matchAll(/black_start:([\d.]+) black_end:([\d.]+)/g)].map((m) => [+m[1], +m[2]]);
 // 片尾 2 秒内的淡黑是设计，不算
 const black = blackAll.filter(([s0]) => s0 < dur - 2).map(([s0, e0]) => `${s0.toFixed(2)}–${e0.toFixed(2)}s`);
 check('3 黑屏', black.length === 0, black.length ? black.join(', ') : (blackAll.length ? '无（片尾淡黑除外）' : '无'));

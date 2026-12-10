@@ -30,9 +30,12 @@ export const AssetShelf: React.FC<{crumb?: string; items: (Img & {name: string})
   const up = filesAt != null ? prog(f, filesAt - 8, 8, easeInOut) : 0;
   return (
     <AbsoluteFill>
-      {crumb ? <div style={{position: 'absolute', left: 150, top: 205, fontFamily: font.mono, fontWeight: 400, fontSize: 26, color: c.sub, opacity: fade(f, at[0] - 6, 5)}}>{crumb}</div> : null}
+      {crumb ? <div style={{position: 'absolute', left: 150, top: 205, fontFamily: font.mono, fontWeight: 400, fontSize: 26, color: c.sub, opacity: fade(f, 0, 5)}}>{crumb}</div> : null}
       <div style={{position: 'absolute', left: 170, top: 260, display: 'flex', gap: 67, transformOrigin: '0 0', transform: `scale(${1 - 0.18 * up})`}}>
-        {items.map((it, i) => f < at[i] ? null : (
+        {items.map((it, i) => f < at[i] ? (
+          // 空槽位先占位（虚线框逐个出现），素材说到才落进来，避免开场空台
+          <div key={i} style={{width: 342, opacity: fade(f, 2 + i * 3, 6)}}><div style={{height: 234, borderRadius: 14, border: `3px dashed ${c.slot}`}} /></div>
+        ) : (
           <div key={i} style={{width: 342, ...fadeRise(f, at[i], 4, -20)}}>
             <div style={{height: 234, borderRadius: 14, overflow: 'hidden', boxShadow: shadow.card}}><Shot {...it} seed={it.name} /></div>
             <div style={{textAlign: 'center', fontSize: 36, marginTop: 18}}>{it.name}</div>
